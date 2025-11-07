@@ -19,8 +19,7 @@
     </style>
   </head>
   <body class="bg-white text-gray-900">
-    <!-- Header -->
-    <header class="w-full border-b border-gray-200">
+    <header class="w-full border-b border-gray-200 bg-white">
       <div
         class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 flex items-center justify-between h-16"
       >
@@ -33,29 +32,68 @@
             width="80"
           />
         </a>
+
         <nav
           class="hidden md:flex items-center space-x-8 text-sm font-normal text-gray-700"
         >
-          <a class="text-[#1B5E57] hover:text-[#15433E]" href="allblog.html">
-            Blog
-          </a>
-          <a class="hover:text-gray-900" href="aboutus.html"> About </a>
-          <a href="contact us.html">
+          <a href="allblog.html">
             <button
               class="bg-[#1B5E57] hover:bg-[#15433E] text-white text-sm font-semibold px-5 py-2 rounded-md focus:outline-none"
             >
-              Contact Us
+              Blog
             </button>
           </a>
+
+          <a class="hover:text-gray-900" href="aboutus.html"> About </a>
+
+          <a class="hover:text-gray-900" href="contact us.html"> Contact Us </a>
         </nav>
+
         <button
+          id="mobileMenuButton"
           aria-label="Open menu"
-          class="md:hidden text-gray-700 hover:text-gray-900 focus:outline-none"
+          aria-expanded="false"
+          class="md:hidden text-gray-700 hover:text-gray-900 focus:outline-none p-2"
         >
-          <i class="fas fa-bars"> </i>
+          <i id="menuIcon" class="fas fa-bars h-6 w-6"> </i>
+          <i id="closeIcon" class="fas fa-times h-6 w-6 hidden"> </i>
         </button>
       </div>
     </header>
+
+    <div
+      id="mobileMenu"
+      class="hidden md:hidden bg-white shadow-md border-t border-gray-100"
+    >
+      <ul class="px-4 pt-2 pb-4 space-y-2 text-base font-medium">
+        <li>
+          <a href="allblog.html">
+            <button
+              class="w-full text-left bg-[#1B5E57] text-white font-semibold px-3 py-2 rounded-md hover:bg-[#154c47] transition"
+            >
+              Blog
+            </button>
+          </a>
+        </li>
+        <li>
+          <a
+            class="block px-3 py-2 rounded-md text-gray-700 hover:bg-gray-50 hover:text-[#1B5E57]"
+            href="aboutus.html"
+          >
+            About
+          </a>
+        </li>
+        <li>
+          <a
+            class="block px-3 py-2 rounded-md text-gray-700 hover:bg-gray-50 hover:text-[#1B5E57]"
+            href="contact us.html"
+          >
+            Contact Us
+          </a>
+        </li>
+      </ul>
+    </div>
+
     <!-- Main content -->
     <main class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 mt-16 mb-20">
       <section class="text-center max-w-3xl mx-auto mb-16 px-4 sm:px-0">
@@ -87,7 +125,7 @@
       <img
         alt="Decorative white wave pattern background top left"
         aria-hidden="true"
-        class="absolute top-0 left-0 w-48 h-48 opacity-20 pointer-events-none select-none"
+        class="absolute top-0 left-0 w-32 h-32 sm:w-48 sm:h-48 opacity-20 pointer-events-none select-none z-0"
         height="600"
         src="https://storage.googleapis.com/a1aa/image/2217eb65-f12b-44e3-025a-71c016c96622.jpg"
         width="600"
@@ -95,41 +133,44 @@
       <img
         alt="Decorative white wave pattern background bottom right"
         aria-hidden="true"
-        class="absolute bottom-0 right-0 w-48 h-48 opacity-20 pointer-events-none select-none"
+        class="absolute bottom-0 right-0 w-32 h-32 sm:w-48 sm:h-48 opacity-20 pointer-events-none select-none z-0"
         height="600"
         src="https://storage.googleapis.com/a1aa/image/166a2def-ba6c-42e5-5221-2e3cb2c8f13b.jpg"
         width="600"
       />
-      <h2
-        class="text-2xl sm:text-3xl font-extrabold max-w-xl mx-auto leading-tight mb-6"
-      >
-        Get our stories delivered From us to your inbox weekly.
-      </h2>
-      <form id="newsletterForm" class="flex max-w-md mx-auto space-x-2">
-        <input
-          class="rounded-md px-4 py-2 text-gray-900 text-sm w-full max-w-xs focus:outline-none"
-          name="email"
-          placeholder="Your Email"
-          required=""
-          id="newsletterEmail"
-          type="email"
-        />
-        <button
-          class="rounded-md px-4 py-2 text-sm font-semibold"
-          type="submit"
-          style="background-color: #154842"
+
+      <div class="relative z-10">
+        <h2
+          class="text-2xl sm:text-3xl font-extrabold max-w-xl mx-auto leading-tight mb-6"
         >
-          Get started
-        </button>
-      </form>
-      <p id="newsletterMessage" class="text-xs mt-3 max-w-xs mx-auto"></p>
-      <p
-        class="text-xs mt-4 max-w-xs mx-auto leading-tight"
-        style="color: #a6d1cb"
-      >
-        Get a response tomorrow if you submit by 9pm today. If we received after
-        9pm will get a reponse the following day.
-      </p>
+          Get our stories delivered From us to your inbox weekly.
+        </h2>
+        <form id="newsletterForm" class="flex max-w-md mx-auto space-x-2">
+          <input
+            class="rounded-md px-4 py-2 text-gray-900 text-sm w-full max-w-xs focus:outline-none"
+            name="email"
+            placeholder="Your Email"
+            id="newsletterEmail"
+            required=""
+            type="email"
+          />
+          <button
+            class="rounded-md px-4 py-2 text-sm font-semibold"
+            type="submit"
+            style="background-color: #154842"
+          >
+            Get started
+          </button>
+        </form>
+        <p id="newsletterMessage" class="text-xs mt-3 max-w-xs mx-auto"></p>
+        <p
+          class="text-xs mt-4 max-w-xs mx-auto leading-tight"
+          style="color: #a6d1cb"
+        >
+          Get a response tomorrow if you submit by 9pm today. If we received
+          after 9pm will get a reponse the following day.
+        </p>
+      </div>
     </section>
 
     <footer
@@ -174,11 +215,22 @@
       </p>
     </footer>
     <script>
+      const hostname = window.location.hostname;
+      let BASE_API_URL = "";
+
+      if (hostname === "localhost" || hostname === "127.0.0.1") {
+        BASE_API_URL = "http://localhost:8000";
+      } else {
+        BASE_API_URL = "https://pmhfhd37-8000.uks1.devtunnels.ms";
+      }
+
+      console.log("Using API:", BASE_API_URL);
+
       document.addEventListener("DOMContentLoaded", async () => {
         const blogGrid = document.getElementById("blogGrid");
 
         try {
-          const res = await fetch("http://127.0.0.1:8000/posts/");
+          const res = await fetch(`${BASE_API_URL}/posts/`);
           if (!res.ok) throw new Error("Failed to fetch posts");
 
           const posts = await res.json();
@@ -224,6 +276,17 @@
       });
     </script>
     <script>
+      const hostname = window.location.hostname;
+      let BASE_API_URL = "";
+
+      if (hostname === "localhost" || hostname === "127.0.0.1") {
+        BASE_API_URL = "http://localhost:8000";
+      } else {
+        BASE_API_URL = "https://pmhfhd37-8000.uks1.devtunnels.ms";
+      }
+
+      console.log("Using API:", BASE_API_URL);
+
       document
         .getElementById("newsletterForm")
         .addEventListener("submit", async (e) => {
@@ -236,7 +299,7 @@
           msgEl.className = "text-xs mt-3 max-w-xs mx-auto";
 
           try {
-            const res = await fetch("http://127.0.0.1:8000/subscribe/", {
+            const res = await fetch(`${BASE_API_URL}/subscribe/`, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -260,6 +323,29 @@
             console.error("Request failed:", err);
           }
         });
+    </script>
+    <script>
+      // Mobile Menu Toggling Logic
+      const mobileMenuButton = document.getElementById("mobileMenuButton");
+      const mobileMenu = document.getElementById("mobileMenu");
+      const menuIcon = document.getElementById("menuIcon");
+      const closeIcon = document.getElementById("closeIcon");
+
+      if (mobileMenuButton && mobileMenu) {
+        mobileMenuButton.addEventListener("click", () => {
+          // Toggle the 'hidden' class on the menu content
+          mobileMenu.classList.toggle("hidden");
+
+          // Toggle the icons (Hamburger <-> X)
+          menuIcon.classList.toggle("hidden");
+          closeIcon.classList.toggle("hidden");
+
+          // Update ARIA attribute for accessibility
+          const isExpanded =
+            mobileMenuButton.getAttribute("aria-expanded") === "true" || false;
+          mobileMenuButton.setAttribute("aria-expanded", !isExpanded);
+        });
+      }
     </script>
   </body>
 </html>

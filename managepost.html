@@ -3,8 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
-    <title>Manage Posts</title>
+    <title>Manage Posts | Admin Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
     <script>
       const token = localStorage.getItem("token");
 
@@ -27,72 +31,302 @@
         }
       }
     </script>
+    <style>
+      .fade-in {
+        animation: fadeIn 0.3s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .loading-shimmer {
+        background: linear-gradient(
+          90deg,
+          #f0f0f0 25%,
+          #e0e0e0 50%,
+          #f0f0f0 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+
+      .table-row-hover:hover {
+        background-color: #f8fafc;
+        transition: background-color 0.2s ease;
+      }
+    </style>
   </head>
 
-  <body class="bg-gray-50 text-gray-900">
-    <div class="max-w-6xl mx-auto p-6 mt-10 bg-white rounded-xl shadow-md">
-      <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold text-[#1B5E57]">Manage Posts</h1>
-        <a
-          href="addpost.html"
-          class="bg-[#1B5E57] text-white px-4 py-2 rounded-md hover:bg-[#154842] transition"
-          >+ Add New Post</a
-        >
+  <body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+      <div
+        class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center"
+      >
+        <div class="flex items-center">
+          <h1 class="text-xl font-bold text-[#1B5E57]">Admin Dashboard</h1>
+          <nav class="ml-8">
+            <a href="managepost.html" class="text-[#1B5E57] font-medium"
+              >Posts</a
+            >
+            <a
+              href="manageusers.html"
+              class="text-gray-600 hover:text-[#1B5E57] ml-4"
+              >Users</a
+            >
+          </nav>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="text-sm text-gray-600">
+            <i class="fas fa-user-circle mr-1"></i>
+            <span id="userName">Admin</span>
+          </div>
+          <button
+            id="logoutBtn"
+            class="bg-[#1B5E57] text-white px-4 py-2 rounded-md hover:bg-[#154842] transition text-sm"
+          >
+            <i class="fas fa-sign-out-alt mr-1"></i> Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto p-6">
+      <!-- Page Header -->
+      <div class="mb-8 fade-in">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-2xl font-bold text-gray-800">Manage Posts</h2>
+            <p class="text-gray-600 mt-1">
+              Create, edit, and manage your blog posts
+            </p>
+          </div>
+          <a
+            href="addpost.html"
+            class="bg-[#1B5E57] text-white px-4 py-2 rounded-md hover:bg-[#154842] transition flex items-center"
+          >
+            <i class="fas fa-plus mr-2"></i> Add New Post
+          </a>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+          <div
+            class="bg-white rounded-lg shadow-sm p-4 border-l-4 border-[#1B5E57]"
+          >
+            <div class="flex justify-between items-center">
+              <div>
+                <p class="text-sm text-gray-500">Total Posts</p>
+                <h3 id="totalPosts" class="text-2xl font-bold text-gray-800">
+                  -
+                </h3>
+              </div>
+              <div class="bg-[#1B5E57]/10 p-3 rounded-full">
+                <i class="fas fa-file-alt text-[#1B5E57]"></i>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Posts Table -->
-      <table class="w-full border border-gray-200 text-sm">
-        <thead class="bg-gray-100">
-          <tr>
-            <th class="border px-4 py-2">ID</th>
-            <th class="border px-4 py-2">Title</th>
-            <th class="border px-4 py-2">Category</th>
-            <th class="border px-4 py-2">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="border px-4 py-2"></td>
-            <td class="border px-4 py-2"></td>
-            <td class="border px-4 py-2"></td>
-            <td class="border px-4 py-2">
-              <a href="editpost.html" class="text-blue-600 hover:underline"
-                >Edit</a
-              >
-              |
-              <a href="" class="text-red-600 hover:underline">Delete</a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="bg-white rounded-xl shadow-sm overflow-hidden fade-in">
+        <div
+          class="px-6 py-4 border-b border-gray-200 flex justify-between items-center"
+        >
+          <h3 class="text-lg font-medium text-gray-800">All Posts</h3>
+          <div class="flex items-center space-x-2">
+            <div class="relative">
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Search posts..."
+                class="pl-9 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1B5E57] focus:border-transparent text-sm"
+              />
+              <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+            </div>
+            <select
+              id="categoryFilter"
+              class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1B5E57] focus:border-transparent text-sm"
+            >
+              <option value="">All Categories</option>
+              <!-- Categories will be populated dynamically -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="p-8">
+          <div class="flex justify-center items-center">
+            <div
+              class="animate-spin rounded-full h-10 w-10 border-b-2 border-[#1B5E57]"
+            ></div>
+          </div>
+          <p class="text-center text-gray-600 mt-4">Loading posts...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden p-8 text-center">
+          <i class="fas fa-file-alt text-4xl text-gray-300 mb-4"></i>
+          <h3 class="text-lg font-medium text-gray-700 mb-2">No posts found</h3>
+          <p class="text-gray-500 mb-4">
+            Get started by creating your first post.
+          </p>
+          <a
+            href="addpost.html"
+            class="inline-flex items-center bg-[#1B5E57] text-white px-4 py-2 rounded-md hover:bg-[#154842] transition"
+          >
+            <i class="fas fa-plus mr-2"></i> Create Post
+          </a>
+        </div>
+
+        <!-- Table -->
+        <div id="tableContainer" class="hidden overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+              <tr>
+                <th class="px-6 py-3 text-left font-medium">Title</th>
+                <th class="px-6 py-3 text-left font-medium">Category</th>
+                <th class="px-6 py-3 text-left font-medium">Date</th>
+                <th class="px-6 py-3 text-right font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="postsTableBody" class="divide-y divide-gray-200 text-sm">
+              <!-- Posts will be populated here -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div
+          id="pagination"
+          class="hidden px-6 py-4 border-t border-gray-200 flex items-center justify-between"
+        >
+          <div class="text-sm text-gray-700">
+            Showing <span id="showingFrom">1</span> to
+            <span id="showingTo">10</span> of
+            <span id="totalCount">0</span> results
+          </div>
+          <div class="flex space-x-2">
+            <button
+              id="prevPage"
+              class="px-3 py-1 border border-gray-300 rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Previous
+            </button>
+            <button
+              id="nextPage"
+              class="px-3 py-1 border border-gray-300 rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div
+      id="deleteModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 fade-in">
+        <div class="p-6">
+          <div
+            class="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full"
+          >
+            <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+          </div>
+          <div class="mt-4 text-center">
+            <h3 class="text-lg font-medium text-gray-900">Delete Post</h3>
+            <div class="mt-2">
+              <p class="text-sm text-gray-500">
+                Are you sure you want to delete this post? This action cannot be
+                undone.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div
+          class="bg-gray-50 px-6 py-4 flex justify-end space-x-3 rounded-b-lg"
+        >
+          <button
+            id="cancelDelete"
+            class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition text-sm"
+          >
+            Cancel
+          </button>
+          <button
+            id="confirmDelete"
+            class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition text-sm"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
     </div>
-    <div class="flex justify-end mb-6 max-w-6xl mx-auto p-6 mt-10">
-      <a
-        href="signin.html"
-        id="logoutBtn"
-        class="bg-[#1B5E57] text-white px-4 py-2 rounded-md hover:bg-[#154842] transition"
-      >
-        Logout
-      </a>
-    </div>
+
     <script>
+      const hostname = window.location.hostname;
+      let BASE_API_URL = "";
+
+      if (hostname === "localhost" || hostname === "127.0.0.1") {
+        BASE_API_URL = "http://localhost:8000";
+      } else {
+        BASE_API_URL = "https://pmhfhd37-8000.uks1.devtunnels.ms";
+      }
+
+      console.log("Using API:", BASE_API_URL);
+
       document.addEventListener("DOMContentLoaded", () => {
+        // Set username if available
+        const token = localStorage.getItem("token");
+        if (token) {
+          try {
+            const payload = JSON.parse(atob(token.split(".")[1]));
+            if (payload.username) {
+              document.getElementById("userName").textContent =
+                payload.username;
+            }
+          } catch (e) {
+            console.error("Error parsing token:", e);
+          }
+        }
+
+        // Logout functionality
         document
           .getElementById("logoutBtn")
           .addEventListener("click", function (e) {
-            e.preventDefault(); // stop direct navigation
-
-            // Clear tokens
+            e.preventDefault();
             localStorage.removeItem("token");
             sessionStorage.clear();
-
-            // Redirect manually
             window.location.href = "signin.html";
           });
+
+        // Load posts and users
+        loadPosts();
+        loadUsers();
       });
-    </script>
-    <script>
-      document.addEventListener("DOMContentLoaded", async () => {
+
+      async function loadPosts() {
         const token = localStorage.getItem("token");
         if (!token) {
           alert("Session expired. Please log in again.");
@@ -100,11 +334,14 @@
           return;
         }
 
-        const tbody = document.querySelector("table tbody");
+        // Show loading state
+        document.getElementById("loadingState").classList.remove("hidden");
+        document.getElementById("tableContainer").classList.add("hidden");
+        document.getElementById("pagination").classList.add("hidden");
+        document.getElementById("emptyState").classList.add("hidden");
 
-        // Fetch all posts
         try {
-          const res = await fetch("http://127.0.0.1:8000/posts/", {
+          const res = await fetch(`${BASE_API_URL}/posts/`, {
             headers: {
               Authorization: `Bearer ${token}`,
             },
@@ -113,60 +350,243 @@
           if (!res.ok) throw new Error("Failed to fetch posts");
           const posts = await res.json();
 
-          tbody.innerHTML = ""; // clear dummy row
+          // Hide loading state
+          document.getElementById("loadingState").classList.add("hidden");
 
-          posts.forEach((post) => {
-            const tr = document.createElement("tr");
+          if (posts.length === 0) {
+            document.getElementById("emptyState").classList.remove("hidden");
+            return;
+          }
 
-            tr.innerHTML = `
-          <td class="border px-4 py-2">${post.id}</td>
-          <td class="border px-4 py-2">${post.title}</td>
-          <td class="border px-4 py-2">${post.category}</td>
-          <td class="border px-4 py-2">
-            <a href="editpost.html?id=${post.id}" class="text-blue-600 hover:underline">Edit</a> |
-            <button data-id="${post.id}" class="delete-btn text-red-600 hover:underline">Delete</button>
-          </td>
-        `;
+          // Update stats
+          updateStats(posts);
 
-            tbody.appendChild(tr);
-          });
+          // Render table
+          renderPostsTable(posts);
 
-          // Handle Delete
-          document.querySelectorAll(".delete-btn").forEach((btn) => {
-            btn.addEventListener("click", async () => {
-              const postId = btn.dataset.id;
-              if (!confirm("Are you sure you want to delete this post?"))
-                return;
+          // Show table and pagination
+          document.getElementById("tableContainer").classList.remove("hidden");
+          document.getElementById("pagination").classList.remove("hidden");
 
-              try {
-                const delRes = await fetch(
-                  `http://127.0.0.1:8000/posts/${postId}`,
-                  {
-                    method: "DELETE",
-                    headers: {
-                      Authorization: `Bearer ${token}`,
-                    },
-                  }
-                );
-
-                if (delRes.ok) {
-                  btn.closest("tr").remove(); // remove from table
-                  alert("✅ Post deleted successfully!");
-                } else {
-                  const err = await delRes.json();
-                  alert(`❌ Error: ${err.detail || "Failed to delete"}`);
-                }
-              } catch (err) {
-                console.error("Delete failed:", err);
-                alert("❌ Something went wrong while deleting.");
-              }
-            });
-          });
+          // Setup search and filter
+          setupSearchAndFilter(posts);
         } catch (err) {
           console.error("Error loading posts:", err);
-          tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-red-600">Failed to load posts.</td></tr>`;
+          document.getElementById("loadingState").classList.add("hidden");
+          document.getElementById("emptyState").classList.remove("hidden");
+          document.getElementById("emptyState").innerHTML = `
+            <i class="fas fa-exclamation-triangle text-4xl text-red-300 mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-700 mb-2">Failed to load posts</h3>
+            <p class="text-gray-500 mb-4">Please try again later.</p>
+            <button onclick="loadPosts()" class="inline-flex items-center bg-[#1B5E57] text-white px-4 py-2 rounded-md hover:bg-[#154842] transition">
+              <i class="fas fa-redo mr-2"></i> Retry
+            </button>
+          `;
         }
-      });
+      }
+
+      async function loadUsers() {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        try {
+          // This would be replaced with your actual users endpoint
+          const res = await fetch(`${BASE_API_URL}/users/`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (res.ok) {
+            const users = await res.json();
+            document.getElementById("totalUsers").textContent = users.length;
+          } else {
+            // If users endpoint doesn't exist, show a placeholder
+            document.getElementById("totalUsers").textContent = "N/A";
+          }
+        } catch (err) {
+          console.error("Error loading users:", err);
+          document.getElementById("totalUsers").textContent = "N/A";
+        }
+      }
+
+      function updateStats(posts) {
+        const totalPosts = posts.length;
+        document.getElementById("totalPosts").textContent = totalPosts;
+      }
+
+      function renderPostsTable(posts) {
+        const tbody = document.getElementById("postsTableBody");
+        tbody.innerHTML = "";
+
+        posts.forEach((post) => {
+          const tr = document.createElement("tr");
+          tr.className = "table-row-hover";
+
+          // Format date
+          const postDate = post.created_at
+            ? new Date(post.created_at).toLocaleDateString()
+            : "N/A";
+
+          tr.innerHTML = `
+            <td class="px-6 py-4">
+              <div class="font-medium text-gray-900">${post.title}</div>
+              <div class="text-gray-500 text-xs mt-1">ID: ${post.id}</div>
+            </td>
+            <td class="px-6 py-4">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                ${post.category || "Uncategorized"}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-gray-500">${postDate}</td>
+            <td class="px-6 py-4 text-right">
+              <div class="flex justify-end space-x-2">
+                <a 
+                  href="editpost.html?id=${post.id}" 
+                  class="text-blue-600 hover:text-blue-900 transition p-1 rounded"
+                  title="Edit"
+                >
+                  <i class="fas fa-edit"></i>
+                </a>
+                <button 
+                  data-id="${post.id}" 
+                  class="delete-btn text-red-600 hover:text-red-900 transition p-1 rounded"
+                  title="Delete"
+                >
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          `;
+
+          tbody.appendChild(tr);
+        });
+
+        // Setup delete buttons
+        setupDeleteButtons();
+      }
+
+      function setupDeleteButtons() {
+        let postToDelete = null;
+
+        document.querySelectorAll(".delete-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            postToDelete = btn.dataset.id;
+            document.getElementById("deleteModal").classList.remove("hidden");
+          });
+        });
+
+        document
+          .getElementById("cancelDelete")
+          .addEventListener("click", () => {
+            document.getElementById("deleteModal").classList.add("hidden");
+            postToDelete = null;
+          });
+
+        document
+          .getElementById("confirmDelete")
+          .addEventListener("click", async () => {
+            if (!postToDelete) return;
+
+            const token = localStorage.getItem("token");
+            document.getElementById("confirmDelete").disabled = true;
+            document.getElementById("confirmDelete").innerHTML =
+              '<i class="fas fa-spinner fa-spin mr-1"></i> Deleting...';
+
+            try {
+              const delRes = await fetch(
+                `${BASE_API_URL}/posts/${postToDelete}`,
+                {
+                  method: "DELETE",
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                  },
+                }
+              );
+
+              if (delRes.ok) {
+                // Close modal and reload posts
+                document.getElementById("deleteModal").classList.add("hidden");
+                loadPosts();
+              } else {
+                const err = await delRes.json();
+                alert(`❌ Error: ${err.detail || "Failed to delete"}`);
+              }
+            } catch (err) {
+              console.error("Delete failed:", err);
+              alert("❌ Something went wrong while deleting.");
+            } finally {
+              document.getElementById("confirmDelete").disabled = false;
+              document.getElementById("confirmDelete").innerHTML = "Delete";
+              postToDelete = null;
+            }
+          });
+      }
+
+      function setupSearchAndFilter(posts) {
+        // Extract unique categories
+        const categories = [
+          ...new Set(posts.map((post) => post.category).filter(Boolean)),
+        ];
+        const categoryFilter = document.getElementById("categoryFilter");
+
+        // Add category options
+        categories.forEach((category) => {
+          const option = document.createElement("option");
+          option.value = category;
+          option.textContent = category;
+          categoryFilter.appendChild(option);
+        });
+
+        // Search functionality
+        document
+          .getElementById("searchInput")
+          .addEventListener("input", (e) => {
+            filterPosts(posts, e.target.value, categoryFilter.value);
+          });
+
+        // Category filter functionality
+        categoryFilter.addEventListener("change", (e) => {
+          filterPosts(
+            posts,
+            document.getElementById("searchInput").value,
+            e.target.value
+          );
+        });
+      }
+
+      function filterPosts(allPosts, searchTerm, category) {
+        let filteredPosts = allPosts;
+
+        // Apply search filter
+        if (searchTerm) {
+          const term = searchTerm.toLowerCase();
+          filteredPosts = filteredPosts.filter(
+            (post) =>
+              post.title.toLowerCase().includes(term) ||
+              (post.content && post.content.toLowerCase().includes(term))
+          );
+        }
+
+        // Apply category filter
+        if (category) {
+          filteredPosts = filteredPosts.filter(
+            (post) => post.category === category
+          );
+        }
+
+        // Update stats for filtered results
+        updateStats(filteredPosts);
+
+        // Re-render table with filtered posts
+        renderPostsTable(filteredPosts);
+
+        // Update pagination info
+        document.getElementById("showingFrom").textContent = 1;
+        document.getElementById("showingTo").textContent = filteredPosts.length;
+        document.getElementById("totalCount").textContent =
+          filteredPosts.length;
+      }
     </script>
   </body>
 </html>

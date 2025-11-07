@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>Manage Users | Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script>
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        window.location.href = "signin.html";
+      } else {
+        function parseJwt(token) {
+          try {
+            return JSON.parse(atob(token.split(".")[1]));
+          } catch (e) {
+            return null;
+          }
+        }
+
+        const payload = parseJwt(token);
+
+        if (!payload || payload.role !== "admin") {
+          // Not an admin → kick back to home
+          window.location.href = "home.html";
+        }
+      }
+    </script>
+    <style>
+      .fade-in {
+        animation: fadeIn 0.3s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .loading-shimmer {
+        background: linear-gradient(
+          90deg,
+          #f0f0f0 25%,
+          #e0e0e0 50%,
+          #f0f0f0 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+
+      .table-row-hover:hover {
+        background-color: #f8fafc;
+        transition: background-color 0.2s ease;
+      }
+
+      /* Toast Notification Styles */
+      .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .toast {
+        padding: 16px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: 400px;
+        transform: translateX(100%);
+        opacity: 0;
+        transition: all 0.3s ease-in-out;
+        border-left: 4px solid;
+      }
+
+      .toast.show {
+        transform: translateX(0);
+        opacity: 1;
+      }
+
+      .toast.hide {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+
+      .toast.success {
+        background: white;
+        border-left-color: #10b981;
+        color: #065f46;
+      }
+
+      .toast.error {
+        background: white;
+        border-left-color: #ef4444;
+        color: #7f1d1d;
+      }
+
+      .toast.warning {
+        background: white;
+        border-left-color: #f59e0b;
+        color: #78350f;
+      }
+
+      .toast.info {
+        background: white;
+        border-left-color: #3b82f6;
+        color: #1e3a8a;
+      }
+
+      .toast-icon {
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+
+      .toast.success .toast-icon {
+        color: #10b981;
+      }
+
+      .toast.error .toast-icon {
+        color: #ef4444;
+      }
+
+      .toast.warning .toast-icon {
+        color: #f59e0b;
+      }
+
+      .toast.info .toast-icon {
+        color: #3b82f6;
+      }
+
+      .toast-content {
+        flex: 1;
+      }
+
+      .toast-title {
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 2px;
+      }
+
+      .toast-message {
+        font-size: 13px;
+        opacity: 0.9;
+      }
+
+      .toast-close {
+        background: none;
+        border: none;
+        font-size: 16px;
+        cursor: pointer;
+        opacity: 0.7;
+        padding: 4px;
+        border-radius: 4px;
+        transition: opacity 0.2s;
+      }
+
+      .toast-close:hover {
+        opacity: 1;
+        background: rgba(0, 0, 0, 0.1);
+      }
+    </style>
+  </head>
+
+  <body class="bg-gray-50 min-h-screen">
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+      <div
+        class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center"
+      >
+        <div class="flex items-center">
+          <h1 class="text-xl font-bold text-[#1B5E57]">Admin Dashboard</h1>
+          <nav class="ml-8">
+            <a
+              href="managepost.html"
+              class="text-gray-600 hover:text-[#1B5E57] mr-4"
+              >Posts</a
+            >
+            <a href="manageusers.html" class="text-[#1B5E57] font-medium"
+              >Users</a
+            >
+          </nav>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="text-sm text-gray-600">
+            <i class="fas fa-user-circle mr-1"></i>
+            <span id="userName">Admin</span>
+          </div>
+          <button
+            id="logoutBtn"
+            class="bg-[#1B5E57] text-white px-4 py-2 rounded-md hover:bg-[#154842] transition text-sm"
+          >
+            <i class="fas fa-sign-out-alt mr-1"></i> Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto p-6">
+      <!-- Page Header -->
+      <div class="mb-8 fade-in">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-2xl font-bold text-gray-800">Manage Users</h2>
+            <p class="text-gray-600 mt-1">
+              View and manage user accounts and permissions
+            </p>
+          </div>
+          <button
+            id="addUserBtn"
+            class="bg-[#1B5E57] text-white px-4 py-2 rounded-md hover:bg-[#154842] transition flex items-center"
+          >
+            <i class="fas fa-user-plus mr-2"></i> Add New User
+          </button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+          <div
+            class="bg-white rounded-lg shadow-sm p-4 border-l-4 border-[#1B5E57]"
+          >
+            <div class="flex justify-between items-center">
+              <div>
+                <p class="text-sm text-gray-500">Total Users</p>
+                <h3 id="totalUsers" class="text-2xl font-bold text-gray-800">
+                  -
+                </h3>
+              </div>
+              <div class="bg-[#1B5E57]/10 p-3 rounded-full">
+                <i class="fas fa-users text-[#1B5E57]"></i>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="bg-white rounded-lg shadow-sm p-4 border-l-4 border-blue-500"
+          >
+            <div class="flex justify-between items-center">
+              <div>
+                <p class="text-sm text-gray-500">Admin Users</p>
+                <h3 id="adminUsers" class="text-2xl font-bold text-gray-800">
+                  -
+                </h3>
+              </div>
+              <div class="bg-blue-100 p-3 rounded-full">
+                <i class="fas fa-user-shield text-blue-500"></i>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="bg-white rounded-lg shadow-sm p-4 border-l-4 border-green-500"
+          >
+            <div class="flex justify-between items-center">
+              <div>
+                <p class="text-sm text-gray-500">Regular Users</p>
+                <h3 id="regularUsers" class="text-2xl font-bold text-gray-800">
+                  -
+                </h3>
+              </div>
+              <div class="bg-green-100 p-3 rounded-full">
+                <i class="fas fa-user text-green-500"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users Table -->
+      <div class="bg-white rounded-xl shadow-sm overflow-hidden fade-in">
+        <div
+          class="px-6 py-4 border-b border-gray-200 flex justify-between items-center"
+        >
+          <h3 class="text-lg font-medium text-gray-800">All Users</h3>
+          <div class="flex items-center space-x-2">
+            <div class="relative">
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Search users..."
+                class="pl-9 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1B5E57] focus:border-transparent text-sm"
+              />
+              <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+            </div>
+            <select
+              id="roleFilter"
+              class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1B5E57] focus:border-transparent text-sm"
+            >
+              <option value="">All Roles</option>
+              <option value="admin">Admin</option>
+              <option value="user">User</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="p-8">
+          <div class="flex justify-center items-center">
+            <div
+              class="animate-spin rounded-full h-10 w-10 border-b-2 border-[#1B5E57]"
+            ></div>
+          </div>
+          <p class="text-center text-gray-600 mt-4">Loading users...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden p-8 text-center">
+          <i class="fas fa-users text-4xl text-gray-300 mb-4"></i>
+          <h3 class="text-lg font-medium text-gray-700 mb-2">No users found</h3>
+          <p class="text-gray-500 mb-4">
+            Get started by adding your first user.
+          </p>
+          <button
+            id="addUserEmptyBtn"
+            class="inline-flex items-center bg-[#1B5E57] text-white px-4 py-2 rounded-md hover:bg-[#154842] transition"
+          >
+            <i class="fas fa-user-plus mr-2"></i> Add User
+          </button>
+        </div>
+
+        <!-- Table -->
+        <div id="tableContainer" class="hidden overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+              <tr>
+                <th class="px-6 py-3 text-left font-medium">ID</th>
+                <th class="px-6 py-3 text-left font-medium">Username</th>
+                <th class="px-6 py-3 text-left font-medium">Role</th>
+                <th class="px-6 py-3 text-right font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody" class="divide-y divide-gray-200 text-sm">
+              <!-- Users will be populated here -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div
+          id="pagination"
+          class="hidden px-6 py-4 border-t border-gray-200 flex items-center justify-between"
+        >
+          <div class="text-sm text-gray-700">
+            Showing <span id="showingFrom">1</span> to
+            <span id="showingTo">10</span> of
+            <span id="totalCount">0</span> results
+          </div>
+          <div class="flex space-x-2">
+            <button
+              id="prevPage"
+              class="px-3 py-1 border border-gray-300 rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Previous
+            </button>
+            <button
+              id="nextPage"
+              class="px-3 py-1 border border-gray-300 rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Add/Edit User Modal -->
+    <div
+      id="userModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 fade-in">
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="modalTitle" class="text-lg font-medium text-gray-900">
+              Add New User
+            </h3>
+            <button id="closeModal" class="text-gray-400 hover:text-gray-500">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <form id="userForm">
+            <div class="space-y-4">
+              <div>
+                <label
+                  for="username"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Username</label
+                >
+                <input
+                  type="text"
+                  id="username"
+                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1B5E57] focus:border-transparent"
+                  required
+                />
+              </div>
+              <div id="passwordField">
+                <label
+                  for="password"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Password</label
+                >
+                <input
+                  type="password"
+                  id="password"
+                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1B5E57] focus:border-transparent"
+                  required
+                />
+              </div>
+              <div>
+                <label
+                  for="role"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Role</label
+                >
+                <select
+                  id="role"
+                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1B5E57] focus:border-transparent"
+                >
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div
+          class="bg-gray-50 px-6 py-4 flex justify-end space-x-3 rounded-b-lg"
+        >
+          <button
+            id="cancelUser"
+            class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition text-sm"
+          >
+            Cancel
+          </button>
+          <button
+            id="saveUser"
+            class="px-4 py-2 bg-[#1B5E57] text-white rounded-md hover:bg-[#154842] transition text-sm"
+          >
+            Save User
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div
+      id="deleteModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 fade-in">
+        <div class="p-6">
+          <div
+            class="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full"
+          >
+            <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+          </div>
+          <div class="mt-4 text-center">
+            <h3 class="text-lg font-medium text-gray-900">Delete User</h3>
+            <div class="mt-2">
+              <p class="text-sm text-gray-500">
+                Are you sure you want to delete this user? This action cannot be
+                undone.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div
+          class="bg-gray-50 px-6 py-4 flex justify-end space-x-3 rounded-b-lg"
+        >
+          <button
+            id="cancelDelete"
+            class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition text-sm"
+          >
+            Cancel
+          </button>
+          <button
+            id="confirmDelete"
+            class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition text-sm"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+    <script>
+      let BASE_API_URL;
+
+      if (
+        window.location.hostname === "127.0.0.1" ||
+        window.location.hostname === "localhost"
+      ) {
+        BASE_API_URL = "http://localhost:8000";
+      } else {
+        BASE_API_URL = "https://pmhfhd37-8000.uks1.devtunnels.ms";
+      }
+
+      console.log("Using API:", BASE_API_URL);
+
+      // Global variables
+      let currentUsers = [];
+      let userToDelete = null;
+      let userToEdit = null;
+
+      document.addEventListener("DOMContentLoaded", () => {
+        // Set username if available
+        const token = localStorage.getItem("token");
+        if (token) {
+          try {
+            const payload = JSON.parse(atob(token.split(".")[1]));
+            if (payload.username) {
+              document.getElementById("userName").textContent =
+                payload.username;
+            }
+          } catch (e) {
+            console.error("Error parsing token:", e);
+          }
+        }
+
+        // Logout functionality
+        document
+          .getElementById("logoutBtn")
+          .addEventListener("click", function (e) {
+            e.preventDefault();
+            localStorage.removeItem("token");
+            sessionStorage.clear();
+            window.location.href = "signin.html";
+          });
+
+        // Modal functionality
+        document.getElementById("addUserBtn").addEventListener("click", () => {
+          openUserModal();
+        });
+
+        document
+          .getElementById("addUserEmptyBtn")
+          .addEventListener("click", () => {
+            openUserModal();
+          });
+
+        document.getElementById("closeModal").addEventListener("click", () => {
+          closeUserModal();
+        });
+
+        document.getElementById("cancelUser").addEventListener("click", () => {
+          closeUserModal();
+        });
+
+        document.getElementById("saveUser").addEventListener("click", () => {
+          saveUser();
+        });
+
+        // Load users
+        loadUsers();
+      });
+
+      async function loadUsers() {
+        const token = localStorage.getItem("token");
+        console.log("Token exists:", !!token);
+
+        if (!token) {
+          alert("Session expired. Please log in again.");
+          window.location.href = "signin.html";
+          return;
+        }
+
+        // Show loading state
+        document.getElementById("loadingState").classList.remove("hidden");
+        document.getElementById("tableContainer").classList.add("hidden");
+        document.getElementById("pagination").classList.add("hidden");
+        document.getElementById("emptyState").classList.add("hidden");
+
+        try {
+          console.log("🌐 Attempting to fetch from:", `${BASE_API_URL}/users/`);
+
+          const response = await fetch(`${BASE_API_URL}/users/`, {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            mode: "cors",
+          });
+
+          console.log(
+            "📡 Response status:",
+            response.status,
+            response.statusText
+          );
+
+          if (!response.ok) {
+            if (response.status === 403) {
+              throw new Error(
+                "Access forbidden - You don't have admin permissions"
+              );
+            } else if (response.status === 401) {
+              throw new Error("Unauthorized - Invalid or expired token");
+            } else {
+              throw new Error(
+                `HTTP Error: ${response.status} - ${response.statusText}`
+              );
+            }
+          }
+
+          const users = await response.json();
+          console.log("✅ Users loaded successfully:", users);
+          currentUsers = users;
+
+          // Hide loading state and show data
+          document.getElementById("loadingState").classList.add("hidden");
+
+          if (users.length === 0) {
+            document.getElementById("emptyState").classList.remove("hidden");
+            return;
+          }
+
+          updateStats(users);
+          renderUsersTable(users);
+          document.getElementById("tableContainer").classList.remove("hidden");
+          document.getElementById("pagination").classList.remove("hidden");
+          setupSearchAndFilter(users);
+        } catch (err) {
+          console.error("❌ Error loading users:", err);
+          document.getElementById("loadingState").classList.add("hidden");
+
+          // Show detailed error message
+          showError(err.message);
+        }
+      }
+
+      function showError(message) {
+        document.getElementById("emptyState").classList.remove("hidden");
+        document.getElementById("emptyState").innerHTML = `
+<div class="text-center">
+  <i class="fas fa-exclamation-triangle text-4xl text-yellow-500 mb-4"></i>
+  <h3 class="text-lg font-semibold text-gray-800 mb-2">Connection Issue</h3>
+  <p class="text-gray-600 mb-3">${message}</p>
+  <div class="bg-gray-100 p-4 rounded-lg text-left max-w-md mx-auto mb-4">
+    <p class="text-sm text-gray-700 mb-2"><strong>Debug Info:</strong></p>
+    <p class="text-sm text-gray-600">API URL: ${BASE_API_URL}/users/</p>
+    <p class="text-sm text-gray-600">Token: ${
+      localStorage.getItem("token") ? "Exists" : "Missing"
+    }</p>
+  </div>
+  <div class="space-x-2">
+    <button onclick="loadUsers()" class="bg-[#1B5E57] text-white px-4 py-2 rounded-md hover:bg-[#154842] transition">
+      <i class="fas fa-redo mr-2"></i> Try Again
+    </button>
+    <button onclick="testBackendConnection()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">
+      <i class="fas fa-plug mr-2"></i> Test Connection
+    </button>
+  </div>
+</div>
+`;
+      }
+
+      async function testBackendConnection() {
+        console.log("🔧 Testing backend connection...");
+
+        try {
+          // Test without authentication first
+          const testResponse = await fetch(`${BASE_API_URL}/`, {
+            method: "GET",
+            mode: "cors",
+          });
+
+          console.log(
+            "Connection test result:",
+            testResponse.status,
+            testResponse.statusText
+          );
+
+          if (testResponse.ok) {
+            alert(
+              "✅ Backend is reachable! The issue might be with authentication."
+            );
+          } else {
+            alert(
+              `❌ Backend responded with error: ${testResponse.status} ${testResponse.statusText}`
+            );
+          }
+        } catch (err) {
+          alert(`❌ Cannot reach backend: ${err.message}`);
+        }
+      }
+
+      function updateStats(users) {
+        const totalUsers = users.length;
+        const adminUsers = users.filter((user) => user.role === "admin").length;
+        const regularUsers = users.filter(
+          (user) => user.role === "user"
+        ).length;
+
+        document.getElementById("totalUsers").textContent = totalUsers;
+        document.getElementById("adminUsers").textContent = adminUsers;
+        document.getElementById("regularUsers").textContent = regularUsers;
+      }
+
+      function renderUsersTable(users) {
+        const tbody = document.getElementById("usersTableBody");
+        tbody.innerHTML = "";
+
+        users.forEach((user) => {
+          const tr = document.createElement("tr");
+          tr.className = "table-row-hover";
+
+          let roleBadge =
+            user.role === "admin"
+              ? '<span class="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded-full">Admin</span>'
+              : '<span class="px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">User</span>';
+
+          tr.innerHTML = `
+<td class="px-6 py-4 text-gray-500 font-mono">${user.id}</td>
+<td class="px-6 py-4">
+  <div class="font-medium text-gray-900">${user.username}</div>
+</td>
+<td class="px-6 py-4">${roleBadge}</td>
+<td class="px-6 py-4 text-right">
+  <div class="flex justify-end space-x-2">
+    <button data-id="${user.id}" class="delete-btn text-red-600 hover:text-red-900 transition p-1 rounded" title="Delete">
+      <i class="fas fa-trash"></i>
+    </button>
+  </div>
+</td>
+`;
+          tbody.appendChild(tr);
+        });
+
+        setupActionButtons();
+      }
+
+      function setupActionButtons() {
+        document.querySelectorAll(".delete-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            userToDelete = btn.dataset.id;
+            document.getElementById("deleteModal").classList.remove("hidden");
+          });
+        });
+
+        document
+          .getElementById("cancelDelete")
+          .addEventListener("click", () => {
+            document.getElementById("deleteModal").classList.add("hidden");
+            userToDelete = null;
+          });
+
+        // UPDATED: Connect to actual delete endpoint
+        document
+          .getElementById("confirmDelete")
+          .addEventListener("click", async () => {
+            if (!userToDelete) return;
+
+            const token = localStorage.getItem("token");
+
+            try {
+              // Show loading state on delete button
+              const deleteBtn = document.getElementById("confirmDelete");
+              const originalText = deleteBtn.innerHTML;
+              deleteBtn.innerHTML =
+                '<i class="fas fa-spinner fa-spin mr-2"></i> Deleting...';
+              deleteBtn.disabled = true;
+
+              console.log("🗑️ Deleting user with ID:", userToDelete);
+
+              const response = await fetch(
+                `${BASE_API_URL}/users/${userToDelete}`,
+                {
+                  method: "DELETE",
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                  },
+                  mode: "cors",
+                }
+              );
+
+              // Restore button state
+              deleteBtn.innerHTML = originalText;
+              deleteBtn.disabled = false;
+
+              if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(
+                  errorData.detail || `HTTP Error: ${response.status}`
+                );
+              }
+
+              const result = await response.json();
+              console.log("✅ Delete successful:", result);
+
+              document.getElementById("deleteModal").classList.add("hidden");
+
+              // Show success toast
+              showToast(result.message, "success", "User Deleted");
+
+              // Reload the users list
+              loadUsers();
+            } catch (err) {
+              console.error("❌ Error deleting user:", err);
+
+              // Restore button state in case of error
+              const deleteBtn = document.getElementById("confirmDelete");
+              deleteBtn.innerHTML = "Delete";
+              deleteBtn.disabled = false;
+
+              // Show error toast
+              showToast(
+                `Failed to delete user: ${err.message}`,
+                "error",
+                "Error"
+              );
+            }
+          });
+      }
+
+      function setupSearchAndFilter(users) {
+        document
+          .getElementById("searchInput")
+          .addEventListener("input", (e) => {
+            filterUsers(
+              users,
+              e.target.value,
+              document.getElementById("roleFilter").value
+            );
+          });
+        document
+          .getElementById("roleFilter")
+          .addEventListener("change", (e) => {
+            filterUsers(
+              users,
+              document.getElementById("searchInput").value,
+              e.target.value
+            );
+          });
+      }
+
+      function filterUsers(allUsers, searchTerm, role) {
+        let filteredUsers = allUsers;
+        if (searchTerm) {
+          const term = searchTerm.toLowerCase();
+          filteredUsers = filteredUsers.filter((user) =>
+            user.username.toLowerCase().includes(term)
+          );
+        }
+        if (role) {
+          filteredUsers = filteredUsers.filter((user) => user.role === role);
+        }
+        updateStats(filteredUsers);
+        renderUsersTable(filteredUsers);
+        document.getElementById("showingFrom").textContent = 1;
+        document.getElementById("showingTo").textContent = filteredUsers.length;
+        document.getElementById("totalCount").textContent =
+          filteredUsers.length;
+      }
+
+      function openUserModal(userId = null) {
+        const modal = document.getElementById("userModal");
+        const title = document.getElementById("modalTitle");
+        const passwordField = document.getElementById("passwordField");
+
+        if (userId) {
+          title.textContent = "Edit User";
+          passwordField.classList.add("hidden");
+          const user = currentUsers.find((u) => u.id == userId);
+          if (user) {
+            document.getElementById("username").value = user.username;
+            document.getElementById("role").value = user.role;
+          }
+        } else {
+          title.textContent = "Add New User";
+          passwordField.classList.remove("hidden");
+          document.getElementById("userForm").reset();
+        }
+        modal.classList.remove("hidden");
+      }
+
+      function closeUserModal() {
+        document.getElementById("userModal").classList.add("hidden");
+        document.getElementById("userForm").reset();
+        userToEdit = null;
+      }
+
+      async function saveUser() {
+        const token = localStorage.getItem("token");
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+        const role = document.getElementById("role").value;
+
+        // Basic validation
+        if (!username || !password) {
+          showToast(
+            "Please fill in all required fields",
+            "error",
+            "Validation Error"
+          );
+          return;
+        }
+
+        try {
+          // Show loading state on save button
+          const saveBtn = document.getElementById("saveUser");
+          const originalText = saveBtn.innerHTML;
+          saveBtn.innerHTML =
+            '<i class="fas fa-spinner fa-spin mr-2"></i> Saving...';
+          saveBtn.disabled = true;
+
+          console.log("👤 Creating new user:", { username, role });
+
+          const response = await fetch(`${BASE_API_URL}/users/`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              username: username,
+              email: `${username}@example.com`, // Generate a placeholder email
+              password: password,
+              role: role,
+            }),
+            mode: "cors",
+          });
+
+          // Restore button state
+          saveBtn.innerHTML = originalText;
+          saveBtn.disabled = false;
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(
+              errorData.detail || `HTTP Error: ${response.status}`
+            );
+          }
+
+          const result = await response.json();
+          console.log("✅ User created successfully:", result);
+
+          closeUserModal();
+
+          // Show success toast
+          showToast(
+            `User "${result.username}" created successfully as ${result.role}`,
+            "success",
+            "User Created"
+          );
+
+          // Reload the users list
+          loadUsers();
+        } catch (err) {
+          console.error("❌ Error creating user:", err);
+
+          // Restore button state in case of error
+          const saveBtn = document.getElementById("saveUser");
+          saveBtn.innerHTML = "Save User";
+          saveBtn.disabled = false;
+
+          // Show error toast
+          showToast(`Failed to create user: ${err.message}`, "error", "Error");
+        }
+      }
+
+      // Toast notification function
+      function showToast(
+        message,
+        type = "success",
+        title = null,
+        duration = 5000
+      ) {
+        const container = document.getElementById("toastContainer");
+        if (!container) {
+          console.error("Toast container not found");
+          return;
+        }
+
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+
+        // Set icons based on type
+        let icon = "fas fa-check-circle";
+        let defaultTitle = "Success";
+
+        switch (type) {
+          case "error":
+            icon = "fas fa-exclamation-circle";
+            defaultTitle = "Error";
+            break;
+          case "warning":
+            icon = "fas fa-exclamation-triangle";
+            defaultTitle = "Warning";
+            break;
+          case "info":
+            icon = "fas fa-info-circle";
+            defaultTitle = "Info";
+            break;
+        }
+
+        toast.innerHTML = `
+    <i class="toast-icon ${icon}"></i>
+    <div class="toast-content">
+      <div class="toast-title">${title || defaultTitle}</div>
+      <div class="toast-message">${message}</div>
+    </div>
+    <button class="toast-close">
+      <i class="fas fa-times"></i>
+    </button>
+  `;
+
+        container.appendChild(toast);
+
+        // Show toast with animation
+        setTimeout(() => {
+          toast.classList.add("show");
+        }, 10);
+
+        // Close button functionality
+        const closeBtn = toast.querySelector(".toast-close");
+        closeBtn.addEventListener("click", () => {
+          hideToast(toast);
+        });
+
+        // Auto-hide after duration
+        if (duration > 0) {
+          setTimeout(() => {
+            hideToast(toast);
+          }, duration);
+        }
+
+        return toast;
+      }
+
+      function hideToast(toast) {
+        toast.classList.remove("show");
+        toast.classList.add("hide");
+
+        setTimeout(() => {
+          if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+          }
+        }, 300);
+      }
+    </script>
+  </body>
+</html>

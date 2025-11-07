@@ -38,21 +38,58 @@
           width="80"
         />
       </div>
-      <ul class="hidden sm:flex space-x-8 text-sm font-medium text-gray-700">
+
+      <button
+        id="mobileMenuButton"
+        class="sm:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100 focus:outline-none"
+        aria-label="Toggle menu"
+        aria-expanded="false"
+      >
+        <svg
+          id="menuIcon"
+          class="h-6 w-6 block"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 6h16M4 12h16M4 18h16"
+          />
+        </svg>
+        <svg
+          id="closeIcon"
+          class="h-6 w-6 hidden"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+
+      <ul
+        class="hidden sm:flex justify-center items-center space-x-8 text-sm font-medium text-gray-700"
+      >
         <li>
           <a class="hover:text-[#1B5E57]" href="allblog.html"> Blog </a>
         </li>
         <li>
           <a class="hover:text-[#1B5E57]" href="aboutus.html"> About </a>
         </li>
-      </ul>
-      <ul
-        class="hidden sm:flex justify-center items-center space-x-8 text-sm font-medium text-gray-700"
-      >
         <li>
           <a href="contact us.html">
             <button
-              class="hidden sm:inline-block bg-[#1B5E57] text-white text-sm font-semibold px-5 py-2 rounded-md hover:bg-[#154c47] transition"
+              class="bg-[#1B5E57] text-white text-sm font-semibold px-5 py-2 rounded-md hover:bg-[#154c47] transition"
             >
               Contact Us
             </button>
@@ -65,6 +102,47 @@
         </li>
       </ul>
     </nav>
+
+    <div
+      id="mobileMenu"
+      class="hidden sm:hidden bg-white shadow-lg border-t border-gray-100"
+    >
+      <ul class="px-2 pt-2 pb-3 space-y-1 text-sm font-medium text-gray-700">
+        <li>
+          <a
+            class="block px-3 py-2 rounded-md hover:bg-gray-100 hover:text-[#1B5E57]"
+            href="allblog.html"
+          >
+            Blog
+          </a>
+        </li>
+        <li>
+          <a
+            class="block px-3 py-2 rounded-md hover:bg-gray-100 hover:text-[#1B5E57]"
+            href="aboutus.html"
+          >
+            About
+          </a>
+        </li>
+        <li>
+          <a href="contact us.html">
+            <button
+              class="w-full text-left bg-[#1B5E57] text-white font-semibold px-3 py-2 rounded-md hover:bg-[#154c47] transition"
+            >
+              Contact Us
+            </button>
+          </a>
+        </li>
+        <li>
+          <a
+            id="mobileLogoutBtn"
+            class="block px-3 py-2 rounded-md hover:bg-gray-100 hover:text-[#1B5E57]"
+            href="signin.html"
+            >Logout</a
+          >
+        </li>
+      </ul>
+    </div>
 
     <section class="bg-[#1B5E57] relative overflow-hidden">
       <div
@@ -238,6 +316,17 @@
       </div>
     </footer>
     <script>
+      const hostname = window.location.hostname;
+      let BASE_API_URL = "";
+
+      if (hostname === "localhost" || hostname === "127.0.0.1") {
+        BASE_API_URL = "http://localhost:8000";
+      } else {
+        BASE_API_URL = "https://pmhfhd37-8000.uks1.devtunnels.ms";
+      }
+
+      console.log("Using API:", BASE_API_URL);
+
       document.addEventListener("DOMContentLoaded", () => {
         document
           .getElementById("logoutBtn")
@@ -255,7 +344,7 @@
     </script>
     <script>
       async function loadRecentPosts() {
-        const res = await fetch("http://127.0.0.1:8000/posts/recent"); // FastAPI endpoint
+        const res = await fetch(`${BASE_API_URL}/posts/recent`); // FastAPI endpoint
         const posts = await res.json();
 
         const container = document.getElementById("recentPosts");
@@ -290,6 +379,17 @@
       document.addEventListener("DOMContentLoaded", loadRecentPosts);
     </script>
     <script>
+      const hostname = window.location.hostname;
+      let BASE_API_URL = "";
+
+      if (hostname === "localhost" || hostname === "127.0.0.1") {
+        BASE_API_URL = "http://localhost:8000";
+      } else {
+        BASE_API_URL = "https://pmhfhd37-8000.uks1.devtunnels.ms";
+      }
+
+      console.log("Using API:", BASE_API_URL);
+
       document
         .getElementById("newsletterForm")
         .addEventListener("submit", async (e) => {
@@ -302,7 +402,7 @@
           msgEl.className = "text-xs mt-3 max-w-xs mx-auto";
 
           try {
-            const res = await fetch("http://127.0.0.1:8000/subscribe/", {
+            const res = await fetch(`${BASE_API_URL}/subscribe/`, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -326,6 +426,49 @@
             console.error("Request failed:", err);
           }
         });
+    </script>
+    <script>
+      // Mobile Menu Toggling Logic
+      const mobileMenuButton = document.getElementById("mobileMenuButton");
+      const mobileMenu = document.getElementById("mobileMenu");
+      const menuIcon = document.getElementById("menuIcon");
+      const closeIcon = document.getElementById("closeIcon");
+
+      mobileMenuButton.addEventListener("click", () => {
+        // Toggle the 'hidden' class on the menu
+        mobileMenu.classList.toggle("hidden");
+
+        // Toggle the icons for visual feedback (hamburger <-> X)
+        menuIcon.classList.toggle("hidden");
+        closeIcon.classList.toggle("hidden");
+
+        // Update ARIA attribute for accessibility
+        const isExpanded =
+          mobileMenuButton.getAttribute("aria-expanded") === "true" || false;
+        mobileMenuButton.setAttribute("aria-expanded", !isExpanded);
+      });
+
+      // Logout Logic (Updated to handle both desktop and mobile buttons)
+      function handleLogout(e) {
+        e.preventDefault(); // stop direct navigation
+        localStorage.removeItem("token");
+        sessionStorage.clear();
+        window.location.href = "signin.html";
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        // Desktop Logout Button
+        document
+          .getElementById("logoutBtn")
+          .addEventListener("click", handleLogout);
+
+        // Mobile Logout Button
+        document
+          .getElementById("mobileLogoutBtn")
+          .addEventListener("click", handleLogout);
+      });
+
+      // ... rest of your existing scripts (loadRecentPosts, newsletter submission) ...
     </script>
   </body>
 </html>

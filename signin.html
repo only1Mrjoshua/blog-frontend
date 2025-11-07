@@ -24,7 +24,7 @@
               id="signinUsername"
               placeholder="Username"
               required
-              class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1B5E57]"
+              class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1B5E57] disabled:bg-gray-100 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -35,8 +35,9 @@
             <input
               type="password"
               id="signinPassword"
+              placeholder="Enter Password"
               required
-              class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1B5E57]"
+              class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1B5E57] disabled:bg-gray-100 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -45,8 +46,9 @@
             <label class="flex items-center text-sm text-gray-600">
               <input
                 type="checkbox"
+                id="rememberMe"
                 name="remember"
-                class="mr-2 rounded text-[#1B5E57] focus:ring-[#1B5E57]"
+                class="mr-2 rounded text-[#1B5E57] focus:ring-[#1B5E57] disabled:cursor-not-allowed"
               />
               Remember me
             </label>
@@ -61,13 +63,40 @@
           <button
             type="submit"
             id="signinBtn"
-            class="w-full bg-[#1B5E57] text-white py-2 rounded-lg hover:bg-[#154C47] transition"
+            class="w-full bg-[#1B5E57] text-white py-2 rounded-lg hover:bg-[#154C47] transition disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center"
           >
-            Sign In
+            <span id="btnText">Sign In</span>
+            <svg
+              id="spinner"
+              class="hidden animate-spin ml-2 h-5 w-5 text-white"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              ></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
+            </svg>
           </button>
         </form>
+
+        <!-- Message Area -->
+        <div id="messageContainer" class="mt-4 hidden">
+          <div id="message" class="p-3 rounded-lg text-sm text-center"></div>
+        </div>
+
         <p class="text-sm text-center text-gray-600 mt-4">
-          Don’t have an account?
+          Don't have an account?
           <a href="signup.html" class="text-[#1B5E57] hover:underline"
             >Sign Up</a
           >
@@ -75,53 +104,125 @@
       </div>
     </div>
     <script>
-      document
-        .getElementById("signinForm")
-        .addEventListener("submit", async (e) => {
-          e.preventDefault();
+      const hostname = window.location.hostname;
+      let BASE_API_URL = "";
 
-          const username = document.getElementById("signinUsername").value;
-          const password = document.getElementById("signinPassword").value;
+      if (hostname === "localhost" || hostname === "127.0.0.1") {
+        BASE_API_URL = "http://localhost:8000";
+      } else {
+        BASE_API_URL = "https://pmhfhd37-8000.uks1.devtunnels.ms";
+      }
 
-          try {
-            const res = await fetch("http://localhost:8000/auth/token", {
-              method: "POST",
-              headers: { "Content-Type": "application/x-www-form-urlencoded" },
-              body: new URLSearchParams({ username, password }),
-            });
+      console.log("Using API:", BASE_API_URL);
 
-            if (!res.ok) {
-              const error = await res.json();
-              alert(error.detail || "Login failed!");
-              return;
+      const form = document.getElementById("signinForm");
+      const signinBtn = document.getElementById("signinBtn");
+      const btnText = document.getElementById("btnText");
+      const spinner = document.getElementById("spinner");
+      const messageContainer = document.getElementById("messageContainer");
+      const message = document.getElementById("message");
+      const usernameInput = document.getElementById("signinUsername");
+      const passwordInput = document.getElementById("signinPassword");
+      const rememberCheckbox = document.getElementById("rememberMe");
+
+      function setLoading(isLoading) {
+        if (isLoading) {
+          signinBtn.disabled = true;
+          usernameInput.disabled = true;
+          passwordInput.disabled = true;
+          rememberCheckbox.disabled = true;
+          btnText.textContent = "Signing In...";
+          spinner.classList.remove("hidden");
+        } else {
+          signinBtn.disabled = false;
+          usernameInput.disabled = false;
+          passwordInput.disabled = false;
+          rememberCheckbox.disabled = false;
+          btnText.textContent = "Sign In";
+          spinner.classList.add("hidden");
+        }
+      }
+
+      function showMessage(text, isError = false) {
+        messageContainer.classList.remove("hidden");
+        message.textContent = text;
+
+        if (isError) {
+          message.className =
+            "p-3 rounded-lg text-sm text-center bg-red-50 text-red-700 border border-red-200";
+        } else {
+          message.className =
+            "p-3 rounded-lg text-sm text-center bg-green-50 text-green-700 border border-green-200";
+        }
+      }
+
+      function hideMessage() {
+        messageContainer.classList.add("hidden");
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        hideMessage();
+
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+
+        // Basic validation
+        if (!username || !password) {
+          showMessage("Please fill in all fields", true);
+          return;
+        }
+
+        setLoading(true);
+
+        try {
+          const res = await fetch(`${BASE_API_URL}/auth/token`, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({ username, password }),
+          });
+
+          if (!res.ok) {
+            const error = await res.json();
+            showMessage(
+              error.detail || "Login failed! Please check your credentials.",
+              true
+            );
+            setLoading(false);
+            return;
+          }
+
+          const data = await res.json();
+
+          // Save token
+          localStorage.setItem("token", data.access_token);
+
+          // Decode JWT to check role
+          function parseJwt(token) {
+            try {
+              return JSON.parse(atob(token.split(".")[1]));
+            } catch (e) {
+              return null;
             }
+          }
 
-            const data = await res.json();
+          const payload = parseJwt(data.access_token);
 
-            // Save token
-            localStorage.setItem("token", data.access_token);
+          showMessage("✅ Login successful! Redirecting...");
 
-            // Decode JWT to check role
-            function parseJwt(token) {
-              try {
-                return JSON.parse(atob(token.split(".")[1]));
-              } catch (e) {
-                return null;
-              }
-            }
-
-            const payload = parseJwt(data.access_token);
-
+          setTimeout(() => {
             if (payload?.role === "admin") {
               window.location.href = "managepost.html"; // admin panel
             } else {
               window.location.href = "home.html"; // normal user
             }
-          } catch (err) {
-            console.error(err);
-            alert("Error connecting to server.");
-          }
-        });
+          }, 1000);
+        } catch (err) {
+          console.error(err);
+          showMessage("Error connecting to server. Please try again.", true);
+          setLoading(false);
+        }
+      });
     </script>
   </body>
 </html>

@@ -138,6 +138,17 @@
       </form>
     </div>
     <script>
+      const hostname = window.location.hostname;
+      let BASE_API_URL = "";
+
+      if (hostname === "localhost" || hostname === "127.0.0.1") {
+        BASE_API_URL = "http://localhost:8000";
+      } else {
+        BASE_API_URL = "https://pmhfhd37-8000.uks1.devtunnels.ms";
+      }
+
+      console.log("Using API:", BASE_API_URL);
+
       document.addEventListener("DOMContentLoaded", async () => {
         const token = localStorage.getItem("token");
         if (!token) {
@@ -158,7 +169,7 @@
 
         // Pre-fill the form with post data
         try {
-          const res = await fetch(`http://127.0.0.1:8000/posts/${postId}`, {
+          const res = await fetch(`${BASE_API_URL}/posts/${postId}`, {
             headers: {
               Authorization: `Bearer ${token}`,
             },
@@ -189,7 +200,7 @@
           });
 
           try {
-            const res = await fetch(`http://127.0.0.1:8000/posts/${postId}`, {
+            const res = await fetch(`${BASE_API_URL}/posts/${postId}`, {
               method: "PUT",
               headers: {
                 "Content-Type": "application/json",

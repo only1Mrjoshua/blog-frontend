@@ -19,7 +19,7 @@
     </style>
   </head>
   <body class="bg-[#f9f9f9] text-[#1f2937]">
-    <header class="w-full border-b border-gray-200">
+    <header class="w-full border-b border-gray-200 bg-white">
       <div
         class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 flex items-center justify-between h-16"
       >
@@ -32,33 +32,75 @@
             width="80"
           />
         </a>
+
         <nav
           class="hidden md:flex items-center space-x-8 text-sm font-normal text-gray-700"
         >
-          <a class="text-[#1B5E57] hover:text-[#15433E]" href="blog page.php"
-            >Blog</a
-          >
-          <a class="hover:text-gray-900" href="aboutus.html"> About </a>
-          <a href="contact us.html">
+          <a href="blog page.php">
             <button
               class="bg-[#1B5E57] hover:bg-[#15433E] text-white text-sm font-semibold px-5 py-2 rounded-md focus:outline-none"
             >
-              Contact Us
+              Blog
             </button>
           </a>
+
+          <a class="text-gray-700 hover:text-[#1B5E57]" href="aboutus.html">
+            About
+          </a>
+
+          <a class="text-gray-700 hover:text-[#1B5E57]" href="contact us.html">
+            Contact Us
+          </a>
         </nav>
+
         <button
+          id="mobileMenuButton"
           aria-label="Open menu"
-          class="md:hidden text-gray-700 hover:text-gray-900 focus:outline-none"
+          aria-expanded="false"
+          class="md:hidden text-gray-700 hover:text-gray-900 focus:outline-none p-2"
         >
-          <i class="fas fa-bars"> </i>
+          <i id="menuIcon" class="fas fa-bars h-6 w-6"> </i>
+          <i id="closeIcon" class="fas fa-times h-6 w-6 hidden"> </i>
         </button>
       </div>
     </header>
+
+    <div
+      id="mobileMenu"
+      class="hidden md:hidden bg-white shadow-md border-t border-gray-100"
+    >
+      <ul class="px-4 pt-2 pb-4 space-y-2 text-base font-medium">
+        <li>
+          <a href="blog page.php">
+            <button
+              class="w-full text-left bg-[#1B5E57] text-white font-semibold px-3 py-2 rounded-md hover:bg-[#154c47] transition"
+            >
+              Blog
+            </button>
+          </a>
+        </li>
+        <li>
+          <a
+            class="block px-3 py-2 rounded-md text-gray-700 hover:bg-gray-50 hover:text-[#1B5E57]"
+            href="aboutus.html"
+          >
+            About
+          </a>
+        </li>
+        <li>
+          <a
+            class="block px-3 py-2 rounded-md text-gray-700 hover:bg-gray-50 hover:text-[#1B5E57]"
+            href="contact us.html"
+          >
+            Contact Us
+          </a>
+        </li>
+      </ul>
+    </div>
+
     <!-- Main content -->
     <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <section>
-        <!-- Category & Date -->
         <div class="flex items-center space-x-4 text-xs text-gray-500 mb-2">
           <span
             id="post-category"
@@ -67,58 +109,55 @@
           <span id="post-date"></span>
         </div>
 
-        <!-- Title -->
         <h1
           id="post-title"
           class="text-2xl sm:text-3xl font-extrabold text-[#111827] leading-tight mb-6"
         ></h1>
 
-        <!-- First Image -->
         <img
           id="post-image1"
-          class="w-1/2 rounded-xl mb-8 object-cover"
+          class="w-full md:w-1/2 rounded-xl mb-8 object-cover"
           alt="Post image"
         />
 
-        <!-- Intro -->
         <p
           id="intro-content"
-          class="text-xs text-gray-600 mb-6 leading-relaxed"
+          class="text-base text-gray-600 mb-6 leading-relaxed"
         ></p>
 
-        <!-- Content 1 -->
-        <p id="content1" class="text-xs text-gray-600 mb-6 leading-relaxed"></p>
+        <p
+          id="content1"
+          class="text-base text-gray-600 mb-6 leading-relaxed"
+        ></p>
 
-        <!-- Quote -->
         <blockquote
           class="border-l-4 border-[#1b5e57] pl-4 italic text-gray-500 mb-6"
         >
           <p id="quote" class="mb-2"></p>
           <footer
             id="quote-author"
-            class="font-semibold text-xs text-gray-700"
+            class="font-semibold text-sm text-gray-700"
           ></footer>
         </blockquote>
 
-        <!-- Main Content -->
         <p
           id="main-content"
-          class="text-xs text-gray-600 mb-6 leading-relaxed"
+          class="text-base text-gray-600 mb-6 leading-relaxed"
         ></p>
 
-        <!-- Second Image -->
         <img
           id="post-image2"
-          class="w-1/2 rounded-xl mb-6 object-cover"
+          class="w-full md:w-1/2 rounded-xl mb-6 object-cover"
           alt="Post image"
         />
 
-        <!-- Final Content -->
-        <p id="final-content" class="text-xs text-gray-600 leading-relaxed"></p>
+        <p
+          id="final-content"
+          class="text-base text-gray-600 leading-relaxed"
+        ></p>
       </section>
     </main>
 
-    <!-- Newsletter Section -->
     <section
       class="relative overflow-hidden py-16 px-6 sm:px-12 text-center text-white"
       style="background-color: #1b5e57"
@@ -126,7 +165,7 @@
       <img
         alt="Decorative white wave pattern background top left"
         aria-hidden="true"
-        class="absolute top-0 left-0 w-48 h-48 opacity-20 pointer-events-none select-none"
+        class="absolute top-0 left-0 w-32 h-32 sm:w-48 sm:h-48 opacity-20 pointer-events-none select-none z-0"
         height="600"
         src="https://storage.googleapis.com/a1aa/image/2217eb65-f12b-44e3-025a-71c016c96622.jpg"
         width="600"
@@ -134,41 +173,44 @@
       <img
         alt="Decorative white wave pattern background bottom right"
         aria-hidden="true"
-        class="absolute bottom-0 right-0 w-48 h-48 opacity-20 pointer-events-none select-none"
+        class="absolute bottom-0 right-0 w-32 h-32 sm:w-48 sm:h-48 opacity-20 pointer-events-none select-none z-0"
         height="600"
         src="https://storage.googleapis.com/a1aa/image/166a2def-ba6c-42e5-5221-2e3cb2c8f13b.jpg"
         width="600"
       />
-      <h2
-        class="text-2xl sm:text-3xl font-extrabold max-w-xl mx-auto leading-tight mb-6"
-      >
-        Get our stories delivered From us to your inbox weekly.
-      </h2>
-      <form id="newsletterForm" class="flex max-w-md mx-auto space-x-2">
-        <input
-          class="rounded-md px-4 py-2 text-gray-900 text-sm w-full max-w-xs focus:outline-none"
-          name="email"
-          placeholder="Your Email"
-          id="newsletterEmail"
-          required=""
-          type="email"
-        />
-        <button
-          class="rounded-md px-4 py-2 text-sm font-semibold"
-          type="submit"
-          style="background-color: #154842"
+
+      <div class="relative z-10">
+        <h2
+          class="text-2xl sm:text-3xl font-extrabold max-w-xl mx-auto leading-tight mb-6"
         >
-          Get started
-        </button>
-      </form>
-      <p id="newsletterMessage" class="text-xs mt-3 max-w-xs mx-auto"></p>
-      <p
-        class="text-xs mt-4 max-w-xs mx-auto leading-tight"
-        style="color: #a6d1cb"
-      >
-        Get a response tomorrow if you submit by 9pm today. If we received after
-        9pm will get a reponse the following day.
-      </p>
+          Get our stories delivered From us to your inbox weekly.
+        </h2>
+        <form id="newsletterForm" class="flex max-w-md mx-auto space-x-2">
+          <input
+            class="rounded-md px-4 py-2 text-gray-900 text-sm w-full max-w-xs focus:outline-none"
+            name="email"
+            placeholder="Your Email"
+            id="newsletterEmail"
+            required=""
+            type="email"
+          />
+          <button
+            class="rounded-md px-4 py-2 text-sm font-semibold"
+            type="submit"
+            style="background-color: #154842"
+          >
+            Get started
+          </button>
+        </form>
+        <p id="newsletterMessage" class="text-xs mt-3 max-w-xs mx-auto"></p>
+        <p
+          class="text-xs mt-4 max-w-xs mx-auto leading-tight"
+          style="color: #a6d1cb"
+        >
+          Get a response tomorrow if you submit by 9pm today. If we received
+          after 9pm will get a reponse the following day.
+        </p>
+      </div>
     </section>
 
     <footer
@@ -213,12 +255,23 @@
       </p>
     </footer>
     <script>
+      const hostname = window.location.hostname;
+      let BASE_API_URL = "";
+
+      if (hostname === "localhost" || hostname === "127.0.0.1") {
+        BASE_API_URL = "http://localhost:8000";
+      } else {
+        BASE_API_URL = "https://pmhfhd37-8000.uks1.devtunnels.ms";
+      }
+
+      console.log("Using API:", BASE_API_URL);
+
       const params = new URLSearchParams(window.location.search);
       const postId = params.get("id");
 
       async function loadPost() {
         try {
-          const res = await fetch(`http://127.0.0.1:8000/posts/${postId}`);
+          const res = await fetch(`${BASE_API_URL}/posts/${postId}`);
           if (!res.ok) throw new Error("Post not found");
           const post = await res.json();
 
@@ -255,6 +308,17 @@
       loadPost();
     </script>
     <script>
+      const hostname = window.location.hostname;
+      let BASE_API_URL = "";
+
+      if (hostname === "localhost" || hostname === "127.0.0.1") {
+        BASE_API_URL = "http://localhost:8000";
+      } else {
+        BASE_API_URL = "https://pmhfhd37-8000.uks1.devtunnels.ms";
+      }
+
+      console.log("Using API:", BASE_API_URL);
+
       document
         .getElementById("newsletterForm")
         .addEventListener("submit", async (e) => {
@@ -267,7 +331,7 @@
           msgEl.className = "text-xs mt-3 max-w-xs mx-auto";
 
           try {
-            const res = await fetch("http://127.0.0.1:8000/subscribe/", {
+            const res = await fetch(`${BASE_API_URL}/subscribe/`, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -291,6 +355,326 @@
             console.error("Request failed:", err);
           }
         });
+    </script>
+    <script>
+      // Mobile Menu Toggling Logic
+      const mobileMenuButton = document.getElementById("mobileMenuButton");
+      const mobileMenu = document.getElementById("mobileMenu");
+      const menuIcon = document.getElementById("menuIcon");
+      const closeIcon = document.getElementById("closeIcon");
+
+      if (mobileMenuButton && mobileMenu) {
+        mobileMenuButton.addEventListener("click", () => {
+          // Toggle the 'hidden' class on the menu content
+          mobileMenu.classList.toggle("hidden");
+
+          // Toggle the icons (Hamburger <-> X)
+          menuIcon.classList.toggle("hidden");
+          closeIcon.classList.toggle("hidden");
+
+          // Update ARIA attribute for accessibility
+          const isExpanded =
+            mobileMenuButton.getAttribute("aria-expanded") === "true" || false;
+          mobileMenuButton.setAttribute("aria-expanded", !isExpanded);
+        });
+      }
+    </script>
+    <script>
+      // API endpoints for post interactions (these are placeholders, you'll need to implement them server-side)
+      const LIKE_API_URL = (postId) => `${BASE_API_URL}/posts/${postId}/like`;
+      const COMMENTS_API_URL = (postId) =>
+        `${BASE_API_URL}/posts/${postId}/comments`;
+      const SUBMIT_COMMENT_API_URL = (postId) =>
+        `${BASE_API_URL}/posts/${postId}/comments`;
+
+      const likeButton = document.getElementById("likeButton");
+      const likeIcon = document.getElementById("likeIcon");
+      const likeCountEl = document.getElementById("likeCount");
+      const commentButton = document.getElementById("commentButton");
+      const commentForm = document.getElementById("commentForm");
+      const commentsList = document.getElementById("commentsList");
+      const commentMessageEl = document.getElementById("commentMessage");
+      const noCommentsEl = document.getElementById("noComments");
+
+      let currentLikes = 0; // State to track current like count
+      let isLiked = false; // State to track if the user has liked
+
+      // Helper function to render a single comment
+      function renderComment(comment) {
+        const commentDiv = document.createElement("div");
+        commentDiv.className =
+          "p-4 bg-white rounded-lg shadow-sm border border-gray-100";
+
+        const header = document.createElement("div");
+        header.className = "flex items-center space-x-3 mb-2";
+
+        // Simple avatar placeholder
+        const avatar = document.createElement("div");
+        avatar.className =
+          "w-6 h-6 rounded-full bg-[#1B5E57] flex items-center justify-center text-white text-xs font-bold";
+        avatar.textContent = comment.author.charAt(0).toUpperCase(); // First letter of name
+
+        const authorInfo = document.createElement("div");
+        authorInfo.innerHTML = `
+          <p class="text-sm font-semibold text-[#111827]">${comment.author}</p>
+          <p class="text-xs text-gray-400">${new Date(
+            comment.created_at
+          ).toLocaleString()}</p>
+        `;
+
+        header.appendChild(avatar);
+        header.appendChild(authorInfo);
+
+        const content = document.createElement("p");
+        content.className = "text-sm text-gray-600 whitespace-pre-wrap";
+        content.textContent = comment.content;
+
+        commentDiv.appendChild(header);
+        commentDiv.appendChild(content);
+        return commentDiv;
+      }
+
+      // 1. Like Functionality
+      async function toggleLike() {
+        if (!postId) return;
+
+        // Optimistic UI update
+        isLiked = !isLiked;
+        currentLikes += isLiked ? 1 : -1;
+        updateLikeUI();
+
+        try {
+          // This API call assumes a simple POST/DELETE to toggle the like status
+          // and may return the new total like count.
+          const res = await fetch(LIKE_API_URL(postId), {
+            method: "POST", // Use POST or PUT for state change
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: isLiked ? "like" : "unlike" }),
+          });
+
+          if (!res.ok) throw new Error("Like operation failed.");
+
+          const data = await res.json();
+          // Update state based on definitive server response
+          currentLikes = data.likes_count;
+          // Ideally, the server should also confirm the user's like status (is_liked)
+          updateLikeUI();
+        } catch (err) {
+          console.error("Like error:", err);
+          // Revert optimistic UI update if API fails
+          isLiked = !isLiked;
+          currentLikes += isLiked ? 1 : -1;
+          updateLikeUI();
+          alert("Failed to update like status. Please try again.");
+        }
+      }
+
+      function updateLikeUI() {
+        likeCountEl.textContent = currentLikes;
+        if (isLiked) {
+          likeIcon.classList.remove("far", "text-gray-500"); // 'far' is for outline heart
+          likeIcon.classList.add("fas", "text-[#1B5E57]"); // 'fas' is for solid heart, color is set
+        } else {
+          likeIcon.classList.remove("fas", "text-[#1B5E57]");
+          likeIcon.classList.add("far", "text-gray-500");
+        }
+      }
+
+      likeButton.addEventListener("click", toggleLike);
+
+      // Function to fetch initial likes (and possibly user's like status)
+      async function fetchInitialLikes() {
+        if (!postId) return;
+        try {
+          const res = await fetch(LIKE_API_URL(postId), { method: "GET" });
+          if (res.ok) {
+            const data = await res.json();
+            currentLikes = data.likes_count || 0;
+            isLiked = data.is_liked || false; // Assume API tells us if user has liked
+            updateLikeUI();
+          }
+        } catch (err) {
+          console.error("Could not fetch initial likes:", err);
+        }
+      }
+
+      // 2. Comment Functionality
+
+      // Initial fetch of comments
+      async function fetchComments() {
+        if (!postId) return;
+        commentsList.innerHTML = "";
+        try {
+          const res = await fetch(COMMENTS_API_URL(postId));
+          if (!res.ok) throw new Error("Failed to fetch comments");
+          const comments = await res.json();
+
+          if (comments.length === 0) {
+            noCommentsEl.classList.remove("hidden");
+          } else {
+            noCommentsEl.classList.add("hidden");
+            comments.forEach((comment) => {
+              commentsList.appendChild(renderComment(comment));
+            });
+          }
+        } catch (err) {
+          console.error("Error fetching comments:", err);
+          commentsList.innerHTML = `<p class="text-red-500">Could not load comments.</p>`;
+        }
+      }
+
+      // Toggle visibility of the comment form
+      commentButton.addEventListener("click", () => {
+        commentForm.classList.toggle("hidden");
+      });
+
+      // Handle comment submission
+      commentForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const author = document.getElementById("commentAuthor").value.trim();
+        const content = document.getElementById("commentContent").value.trim();
+
+        if (!author || !content) {
+          commentMessageEl.textContent = "Author and content are required.";
+          commentMessageEl.className = "text-sm mt-2 text-red-500";
+          return;
+        }
+
+        commentMessageEl.textContent = "Posting comment...";
+        commentMessageEl.className = "text-sm mt-2 text-gray-500";
+
+        try {
+          const res = await fetch(SUBMIT_COMMENT_API_URL(postId), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ author, content, post_id: postId }), // Include post_id for safety
+          });
+
+          if (res.ok) {
+            const newComment = await res.json();
+
+            // Assuming API returns the created comment object, including created_at
+            commentsList.prepend(renderComment(newComment));
+            commentForm.reset();
+            commentMessageEl.textContent = "✅ Comment posted successfully!";
+            commentMessageEl.className = "text-sm mt-2 text-green-500";
+            noCommentsEl.classList.add("hidden"); // Hide "no comments" message
+          } else {
+            const error = await res.json();
+            commentMessageEl.textContent =
+              "❌ Failed to post comment. Try again.";
+            commentMessageEl.className = "text-sm mt-2 text-red-500";
+            console.error("Comment submission error:", error);
+          }
+        } catch (err) {
+          commentMessageEl.textContent = "⚠️ Network error. Please try later.";
+          commentMessageEl.className = "text-sm mt-2 text-red-500";
+          console.error("Request failed:", err);
+        }
+      });
+
+      // Combine initial fetches with loadPost in the first script block or call them separately after loadPost finishes
+      // For simplicity, we'll call them here after the document loads
+      window.addEventListener("load", () => {
+        if (postId) {
+          fetchInitialLikes();
+          fetchComments();
+        }
+      });
+    </script>
+    <script>
+      const form = document.getElementById("commentForm");
+      const contentInput = document.getElementById("commentContent");
+      const message = document.getElementById("commentMessage");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const content = contentInput.value.trim();
+        const postId = 4; // ✅ replace with the actual post ID (you can set it dynamically)
+        const token = localStorage.getItem("token"); // ✅ remove or adjust if not using auth
+
+        if (!content) {
+          message.textContent = "Comment cannot be empty.";
+          message.style.color = "red";
+          return;
+        }
+
+        message.textContent = "Posting...";
+        message.style.color = "#1B5E57";
+
+        try {
+          const response = await fetch(`${BASE_API_URL}/comments/`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: token ? `Bearer ${token}` : "", // optional if your endpoint requires login
+            },
+            body: JSON.stringify({
+              content: content,
+              post_id: postId,
+            }),
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.detail || "Failed to post comment.");
+          }
+
+          const data = await response.json();
+          console.log("✅ Comment created:", data);
+
+          // Success message
+          message.textContent = "Comment posted successfully!";
+          message.style.color = "green";
+
+          // Clear textarea
+          contentInput.value = "";
+
+          // Optionally hide form after post
+          // form.classList.add("hidden");
+        } catch (error) {
+          console.error("❌ Error posting comment:", error);
+          message.textContent = error.message || "An error occurred.";
+          message.style.color = "red";
+        }
+      });
+    </script>
+    <script>
+      const likeBtn = document.getElementById("likeBtn");
+      const commentBtn = document.getElementById("commentBtn");
+      const commentForm = document.getElementById("commentForm");
+      const newCommentForm = document.getElementById("newCommentForm");
+
+      commentBtn.addEventListener("click", () => {
+        commentForm.style.display =
+          commentForm.style.display === "none" ? "block" : "none";
+      });
+
+      likeBtn.addEventListener("click", async () => {
+        const response = await fetch("/like", { method: "POST" });
+        const data = await response.json();
+        likeBtn.innerText = `👍 Like (${data.likes})`;
+      });
+
+      newCommentForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const formData = new FormData(newCommentForm);
+        const response = await fetch("/comment", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await response.json();
+
+        const commentsDiv = document.querySelector(".comments");
+        const newComment = document.createElement("div");
+        newComment.classList.add("comment");
+        newComment.innerHTML = `<strong>${data.username}</strong><p>${data.comment}</p>`;
+        commentsDiv.insertBefore(newComment, commentsDiv.children[1]); // show newest first
+
+        newCommentForm.reset();
+      });
     </script>
   </body>
 </html>
