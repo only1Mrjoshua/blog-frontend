@@ -33,7 +33,37 @@
     <div class="max-w-3xl mx-auto p-6 mt-10 bg-white rounded-xl shadow-md">
       <h1 class="text-2xl font-bold mb-6 text-[#1B5E57]">Edit Post</h1>
 
-      <form method="POST" action="" class="space-y-4">
+      <!-- Loading overlay for initial data loading -->
+      <div
+        id="loadingOverlay"
+        class="fixed inset-0 bg-white bg-opacity-80 flex items-center justify-center z-50"
+      >
+        <div class="text-center">
+          <svg
+            class="animate-spin h-12 w-12 text-[#1B5E57] mx-auto mb-4"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+            ></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+          <p class="text-lg font-medium text-gray-700">Loading post data...</p>
+        </div>
+      </div>
+
+      <form id="editPostForm" method="POST" action="" class="space-y-4">
         <div>
           <label class="block text-sm font-medium mb-1">Category</label>
           <input
@@ -131,11 +161,37 @@
 
         <button
           type="submit"
-          class="w-full bg-[#1B5E57] text-white py-2 px-4 rounded-md hover:bg-[#154842] transition"
+          id="submitBtn"
+          class="w-full bg-[#1B5E57] text-white py-2 px-4 rounded-md hover:bg-[#154842] transition flex items-center justify-center"
         >
-          Update Post
+          <span id="btnText">Update Post</span>
+          <div id="loadingSpinner" class="hidden ml-2">
+            <svg
+              class="animate-spin h-5 w-5 text-white"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              ></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
+            </svg>
+          </div>
         </button>
       </form>
+
+      <!-- Success/Error Message -->
+      <div id="message" class="mt-4 text-center font-medium hidden"></div>
     </div>
     <script>
       const hostname = window.location.hostname;
@@ -165,7 +221,12 @@
           return;
         }
 
-        const form = document.querySelector("form");
+        const form = document.getElementById("editPostForm");
+        const loadingOverlay = document.getElementById("loadingOverlay");
+        const submitBtn = document.getElementById("submitBtn");
+        const btnText = document.getElementById("btnText");
+        const loadingSpinner = document.getElementById("loadingSpinner");
+        const messageEl = document.getElementById("message");
 
         // Pre-fill the form with post data
         try {
@@ -183,15 +244,27 @@
             const input = form.querySelector(`[name="${key}"]`);
             if (input) input.value = post[key] || "";
           });
+
+          // Hide loading overlay after data is loaded
+          loadingOverlay.classList.add("hidden");
         } catch (err) {
           console.error("Error loading post:", err);
-          alert("❌ Could not load post details");
-          window.location.href = "managepost.html";
+          loadingOverlay.classList.add("hidden");
+          showMessage("❌ Could not load post details", "error");
+          setTimeout(() => {
+            window.location.href = "managepost.html";
+          }, 2000);
         }
 
         // Handle form submission
         form.addEventListener("submit", async (e) => {
           e.preventDefault();
+
+          // Show loading state on submit button
+          submitBtn.disabled = true;
+          btnText.textContent = "Updating Post...";
+          loadingSpinner.classList.remove("hidden");
+          messageEl.classList.add("hidden");
 
           const formData = new FormData(form);
           const updatedPost = {};
@@ -210,17 +283,42 @@
             });
 
             if (res.ok) {
-              alert("✅ Post updated successfully!");
-              window.location.href = "managepost.html";
+              showMessage(
+                "✅ Post updated successfully! Redirecting...",
+                "success"
+              );
+              setTimeout(() => {
+                window.location.href = "managepost.html";
+              }, 1500);
             } else {
               const errData = await res.json();
-              alert(`❌ Error: ${errData.detail || "Failed to update post"}`);
+              showMessage(
+                `❌ Error: ${errData.detail || "Failed to update post"}`,
+                "error"
+              );
+              resetSubmitButton();
             }
           } catch (err) {
             console.error("Update failed:", err);
-            alert("❌ Something went wrong while updating.");
+            showMessage("❌ Something went wrong while updating.", "error");
+            resetSubmitButton();
           }
         });
+
+        function resetSubmitButton() {
+          submitBtn.disabled = false;
+          btnText.textContent = "Update Post";
+          loadingSpinner.classList.add("hidden");
+        }
+
+        function showMessage(text, type) {
+          messageEl.textContent = text;
+          messageEl.className = "mt-4 text-center font-medium";
+          messageEl.classList.add(
+            type === "success" ? "text-green-600" : "text-red-600"
+          );
+          messageEl.classList.remove("hidden");
+        }
       });
     </script>
   </body>
